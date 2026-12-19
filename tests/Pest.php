@@ -43,13 +43,13 @@ expect()->extend('toBeOne', function () {
 /**
  * Create a user with JWT token
  */
-function createUserWithToken(Tenant $tenant): array
+function createUserWithToken(Tenant $tenant, string $email = 'test@example.com'): array
 {
     tenancy()->initialize($tenant);
-    
+
     $user = User::create([
         'name' => 'Test User',
-        'email' => 'test@example.com',
+        'email' => $email,
         'password' => bcrypt('password'),
         'tenant_id' => $tenant->id,
     ]);

@@ -9,6 +9,7 @@ use App\Http\Resources\V1\ContractCollection;
 use App\Models\Contract;
 use Illuminate\Http\Request;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Validation\Rule;
 
 class ContractController extends Controller {
 
@@ -278,7 +279,10 @@ class ContractController extends Controller {
 	public function bulkDestroy(Request $request) {
 		$validated = $request->validate([
 			'ids'   => 'required|array',
-			'ids.*' => 'integer|exists:contracts,id',
+			'ids.*' => [
+				'integer',
+				Rule::exists(Contract::class, 'id')->where('tenant_id', tenant()?->getTenantKey()),
+			],
 		]);
 
 		$deleted = Contract::whereIn('id', $validated['ids'])->delete();

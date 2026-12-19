@@ -41,14 +41,22 @@ return Application::configure(basePath: dirname(__DIR__))
             return route('admin.dashboard');
         });
 
-        $middleware->api(prepend: [
-            \App\Http\Middleware\InitializeTenancyFromJWT::class,
-        ]);
-
         $middleware->alias([
             'jwt.auth' => \Tymon\JWTAuth\Http\Middleware\Authenticate::class,
             'jwt.refresh' => \Tymon\JWTAuth\Http\Middleware\RefreshToken::class,
+            'tenant.jwt' => \App\Http\Middleware\InitializeTenancyFromJWT::class,
         ]);
+
+        // Authenticate and resolve the tenant before route model binding,
+        // so {contract}, {client}, ... are always looked up inside the tenant.
+        $middleware->prependToPriorityList(
+            before: \Illuminate\Routing\Middleware\SubstituteBindings::class,
+            prepend: \Tymon\JWTAuth\Http\Middleware\Authenticate::class,
+        );
+        $middleware->prependToPriorityList(
+            before: \Illuminate\Routing\Middleware\SubstituteBindings::class,
+            prepend: \App\Http\Middleware\InitializeTenancyFromJWT::class,
+        );
     })
 
     ->withExceptions(function (Exceptions $exceptions): void {

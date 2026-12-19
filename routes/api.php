@@ -12,7 +12,7 @@ Route::prefix('v1')->group(function () {
     Route::post('auth/login', [AuthController::class, 'login']);
 
     // Protected routes
-    Route::middleware('jwt.auth')->group(function () {
+    Route::middleware(['jwt.auth', 'tenant.jwt'])->group(function () {
         // Auth
         Route::post('auth/logout', [AuthController::class, 'logout']);
         Route::post('auth/refresh', [AuthController::class, 'refresh']);
