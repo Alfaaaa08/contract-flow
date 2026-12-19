@@ -33,5 +33,7 @@
         <env name="TENANCY_CREATE_DATABASE" value="false"/>
         <env name="TENANCY_DROP_DATABASE" value="false"/>
         <env name="CENTRAL_DOMAINS" value="localhost"/>
+        <!-- Test-only signing key, not a real secret. -->
+        <env name="JWT_SECRET" value="testing-only-not-a-real-secret-0123456789abcdef0123456789abcdef"/>
     </php>
 </phpunit>

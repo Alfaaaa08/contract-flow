@@ -8,6 +8,7 @@ use App\Models\ContractType;
 use App\Models\Client;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\Rule;
 
 class ContractController extends Controller {
 
@@ -84,7 +85,7 @@ class ContractController extends Controller {
     public function bulkDestroy(Request $request) {
         $validated = $request->validate([
             'ids' => 'required|array',
-            'ids.*' => 'exists:contracts,id',
+            'ids.*' => [Rule::exists(Contract::class, 'id')->where('tenant_id', tenant()?->getTenantKey())],
         ]);
 
         Contract::whereIn('id', $validated['ids'])->delete();
